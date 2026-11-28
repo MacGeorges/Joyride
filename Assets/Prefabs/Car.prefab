@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8236101560933193835, guid: dd6867f846e4ba248a2b3a6e0cea6466, type: 3}
       propertyPath: m_Name
-      value: Car Variant
+      value: Car
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
