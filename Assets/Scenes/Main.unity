@@ -119,11 +119,55 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &10586440 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 106683115256193213, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
+  m_PrefabInstance: {fileID: 566104885496525361}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &10586441 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5458904576497651430, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
   m_PrefabInstance: {fileID: 566104885496525361}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &10586443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10586440}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dfab1bbfbb4abc4abe97b3fc7ad29e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DEBUG_SetCurrentVehicle
+--- !u!54 &10586444
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10586440}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 1
+  m_Constraints: 84
+  m_CollisionDetection: 1
 --- !u!1 &174057157
 GameObject:
   m_ObjectHideFlags: 0
@@ -495,6 +539,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0b3e66d209d054449e6337e2128ea03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  actionMap: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1 &1204198323
 GameObject:
   m_ObjectHideFlags: 0
@@ -625,7 +670,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &1441546279
 Transform:
@@ -837,10 +882,32 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5607612402115232891, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
+      propertyPath: speed
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 5607612402115232891, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
+      propertyPath: rigidbody
+      value: 
+      objectReference: {fileID: 10586444}
+    - target: {fileID: 5607612402115232891, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
+      propertyPath: steerSpeed
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8755270611616482755, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 106683115256193213, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 10586443}
+    - targetCorrespondingSourceObject: {fileID: 106683115256193213, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 10586444}
   m_SourcePrefab: {fileID: 100100000, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

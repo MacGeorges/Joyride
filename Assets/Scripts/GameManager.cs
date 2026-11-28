@@ -36,12 +36,23 @@ public class GameManager : MonoBehaviour
         leftRight = context.action.ReadValue<Vector2>().x;
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if(currentVehicle)
         {
-            currentVehicle.transform.Translate(new Vector3(forwardBackward * currentVehicle.speed, 0, 0), Space.Self);
-            currentVehicle.transform.Rotate(new Vector3(0, leftRight * currentVehicle.speed, 0), Space.Self);
+            //currentVehicle.transform.Translate(new Vector3(forwardBackward * currentVehicle.speed, 0, 0), Space.Self);
+            //currentVehicle.transform.Rotate(new Vector3(0, leftRight * currentVehicle.steerSpeed, 0), Space.Self);
+
+            //Vector3 move = currentVehicle.rigidbody.rotation * new Vector3(forwardBackward * currentVehicle.Speed, 0, 0);
+            //currentVehicle.rigidbody.MovePosition(currentVehicle.rigidbody.position + move);
+
+            Vector3 forward = currentVehicle.rigidbody.rotation * Vector3.right;
+            Vector3 velocity = forward * (forwardBackward * currentVehicle.Speed);
+            velocity.y = currentVehicle.rigidbody.linearVelocity.y;
+            currentVehicle.rigidbody.linearVelocity = velocity;
+
+            Quaternion turn = Quaternion.Euler(0, leftRight * currentVehicle.SteerSpeed, 0);
+            currentVehicle.rigidbody.MoveRotation(currentVehicle.rigidbody.rotation * turn);
         }
     }
 }
