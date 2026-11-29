@@ -51,8 +51,15 @@ public class GameManager : MonoBehaviour
             velocity.y = currentVehicle.rigidbody.linearVelocity.y;
             currentVehicle.rigidbody.linearVelocity = velocity;
 
-            Quaternion turn = Quaternion.Euler(0, leftRight * currentVehicle.SteerSpeed, 0);
-            currentVehicle.rigidbody.MoveRotation(currentVehicle.rigidbody.rotation * turn);
+            float goingForward = forwardBackward > 0? 1 : -1;
+
+            currentVehicle.GetComponent<Car>()?.TurnWheels(leftRight);
+
+            if (forwardBackward != 0)
+            {
+                Quaternion turn = Quaternion.Euler(0, leftRight * currentVehicle.SteerSpeed * goingForward, 0);
+                currentVehicle.rigidbody.MoveRotation(currentVehicle.rigidbody.rotation * turn);
+            }
         }
     }
 }
