@@ -4,6 +4,9 @@ using UnityEngine.InputSystem;
 public class GameManager : MonoBehaviour
 {
     [SerializeField]
+    private SessionParameters sessionParameters;
+
+    [SerializeField]
     private InputActionAsset actionMap;
 
     public Vehicle currentVehicle { get; private set; }
