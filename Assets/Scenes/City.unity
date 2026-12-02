@@ -5965,6 +5965,7 @@ GameObject:
   - component: {fileID: 1094161180}
   - component: {fileID: 1094161182}
   - component: {fileID: 1094161181}
+  - component: {fileID: 1094161183}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -6119,6 +6120,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   sessionParameters: {fileID: 11400000, guid: 8e645caa14178e54d87c81450a23de1a, type: 2}
   actionMap: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+--- !u!114 &1094161183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094161179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad8965e27fe6c3246b0a3e5201300c34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkManager
 --- !u!1001 &1166033654
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10381,7 +10394,7 @@ PrefabInstance:
       objectReference: {fileID: 10586444}
     - target: {fileID: 5607612402115232891, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: steerSpeed
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5607612402115232891, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: turningWheelL
@@ -10409,27 +10422,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8755270611616482755, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 30
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 8755270611616482755, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.61237246
+      value: 0.64085644
       objectReference: {fileID: 0}
     - target: {fileID: 8755270611616482755, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.3535534
+      value: 0.29883623
       objectReference: {fileID: 0}
     - target: {fileID: 8755270611616482755, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.61237246
+      value: 0.64085644
       objectReference: {fileID: 0}
     - target: {fileID: 8755270611616482755, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.3535534
+      value: -0.29883623
       objectReference: {fileID: 0}
     - target: {fileID: 8755270611616482755, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 60
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 8755270611616482755, guid: 8be8939ec8c6f3447b8931222829844d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y

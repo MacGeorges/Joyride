@@ -40,7 +40,7 @@ public class NetworkPeer : MonoBehaviour
     private float timer;
     private int counter;
 
-    private void Start()
+    public void Initialize(SessionParameters sessionParameters)
     {
         running = true;
 

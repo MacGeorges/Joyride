@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading;
+using UnityEngine;
+
+public class NetworkManager : MonoBehaviour
+{
+    [SerializeField]
+    private bool isServer = true;
+    [SerializeField]
+    private string serverAddress = "127.0.0.1";
+    [SerializeField]
+    private int hostTcpPort = 7777;
+    [SerializeField]
+    private int tcpPort = 7777;
+    [SerializeField]
+    private int udpPort = 7778;
+    [SerializeField]
+    private float debugInterval = 2f;
+
+    private class Peer
+    {
+        public TcpClient tcp;
+        public StreamWriter writer;
+        public int tcpPort;
+        public IPEndPoint udpEndPoint;
+    }
+
+    private readonly List<Peer> peers = new List<Peer>();
+    private TcpListener tcp;
+    private UdpClient udp;
+    private volatile bool running;
+    private float timer;
+    private int counter;
+
+    public static NetworkManager instance { get; private set; }
+
+    private void Awake()
+    {
+        instance = this;
+    }
+
+    public void Initialize(SessionParameters sessionParameters)
+    {
+        isServer = sessionParameters.isServer;
+        serverAddress = sessionParameters.serverAddress;
+
+        running = true;
+
+        tcp = new TcpListener(IPAddress.Any, tcpPort);
+        tcp.Start();
+        new Thread(AcceptLoop) { IsBackground = true }.Start();
+
+        udp = new UdpClient(udpPort);
+        new Thread(UdpLoop) { IsBackground = true }.Start();
+
+        Debug.Log($"[Net] {(isServer ? "Host" : "Client")} listening TCP {tcpPort} / UDP {udpPort}");
+
+        if (!isServer)
+            Connect(serverAddress, hostTcpPort);
+    }
+
+    private void Update()
+    {
+        timer += Time.deltaTime;
+        if (timer < debugInterval)
+            return;
+        timer = 0f;
+        counter++;
+
+        byte[] udpData = Encoding.UTF8.GetBytes($"UDP ping #{counter} from {tcpPort}");
+        lock (peers)
+        {
+            foreach (Peer p in peers)
+            {
+                Send(p, $"MSG TCP ping #{counter} from {tcpPort}");
+                if (p.udpEndPoint != null)
+                    udp.Send(udpData, udpData.Length, p.udpEndPoint);
+            }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        running = false;
+        tcp?.Stop();
+        udp?.Close();
+        lock (peers)
+        {
+            foreach (Peer p in peers)
+                p.tcp.Close();
+            peers.Clear();
+        }
+    }
+
+    private void Connect(string address, int port)
+    {
+        AddPeer(new TcpClient(address, port));
+    }
+
+    private void AcceptLoop()
+    {
+        try
+        {
+            while (running)
+                AddPeer(tcp.AcceptTcpClient());
+        }
+        catch (SocketException) { }
+    }
+
+    private void AddPeer(TcpClient tcp)
+    {
+        Peer p = new Peer { tcp = tcp, writer = new StreamWriter(tcp.GetStream()) { AutoFlush = true } };
+        lock (peers)
+            peers.Add(p);
+        Debug.Log($"[Net] TCP connected {tcp.Client.RemoteEndPoint}");
+        Send(p, $"HELLO {tcpPort} {udpPort}");
+        new Thread(() => PeerRxLoop(p)) { IsBackground = true }.Start();
+    }
+
+    private void PeerRxLoop(Peer p)
+    {
+        string remote = p.tcp.Client.RemoteEndPoint.ToString();
+        try
+        {
+            StreamReader reader = new StreamReader(p.tcp.GetStream());
+            string line;
+            while ((line = reader.ReadLine()) != null)
+                Handle(p, line);
+        }
+        catch (Exception) { }
+
+        lock (peers)
+            peers.Remove(p);
+        p.tcp.Close();
+        Debug.Log($"[Net] TCP disconnected {remote}");
+    }
+
+    private void Handle(Peer p, string line)
+    {
+        string[] parts = line.Split(' ');
+        switch (parts[0])
+        {
+            case "HELLO":
+                IPAddress ip = ((IPEndPoint)p.tcp.Client.RemoteEndPoint).Address;
+                string others = "";
+                lock (peers)
+                {
+                    p.tcpPort = int.Parse(parts[1]);
+                    p.udpEndPoint = new IPEndPoint(ip, int.Parse(parts[2]));
+                    foreach (Peer o in peers)
+                        if (o != p && o.tcpPort != 0)
+                            others += $" {((IPEndPoint)o.tcp.Client.RemoteEndPoint).Address}:{o.tcpPort}";
+                }
+                Debug.Log($"[Net] HELLO from {ip} tcp {parts[1]} udp {parts[2]}");
+                if (isServer)
+                    Send(p, "PEERS" + others);
+                break;
+
+            case "PEERS":
+                for (int i = 1; i < parts.Length; i++)
+                {
+                    string[] ep = parts[i].Split(':');
+                    Connect(ep[0], int.Parse(ep[1]));
+                }
+                break;
+
+            case "MSG":
+                Debug.Log($"[TCP] {p.tcp.Client.RemoteEndPoint}: {line.Substring(4)}");
+                break;
+        }
+    }
+
+    private void UdpLoop()
+    {
+        while (running)
+        {
+            try
+            {
+                IPEndPoint from = null;
+                byte[] data = udp.Receive(ref from);
+                Debug.Log($"[UDP] {from}: {Encoding.UTF8.GetString(data)}");
+            }
+            catch (SocketException) { } // Windows raises ICMP "port unreachable" on the next Receive
+            catch (ObjectDisposedException) { return; }
+        }
+    }
+
+    private static void Send(Peer p, string line)
+    {
+        try
+        {
+            lock (p.writer)
+                p.writer.WriteLine(line);
+        }
+        catch (Exception) { }
+    }
+}

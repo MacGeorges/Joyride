@@ -21,6 +21,11 @@ public class GameManager : MonoBehaviour
         instance = this;
     }
 
+    private void Start()
+    {
+        NetworkManager.instance.Initialize(sessionParameters);
+    }
+
     public void SetCurrentVehicle(Vehicle newVehicle)
     {
         if(currentVehicle)
