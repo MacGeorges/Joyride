@@ -13,6 +13,8 @@ public class NetworkManager : MonoBehaviour
     [SerializeField]
     private bool isServer = true;
     [SerializeField]
+    private string nickname;
+    [SerializeField]
     private string serverAddress = "127.0.0.1";
     [SerializeField]
     private int hostTcpPort = 7777;
@@ -25,6 +27,7 @@ public class NetworkManager : MonoBehaviour
 
     private class Peer
     {
+        public string nickname;
         public TcpClient tcp;
         public StreamWriter writer;
         public int tcpPort;
@@ -49,6 +52,7 @@ public class NetworkManager : MonoBehaviour
     {
         isServer = sessionParameters.isServer;
         serverAddress = sessionParameters.serverAddress;
+        nickname = sessionParameters.PlayerNickname;
 
         running = true;
 
@@ -98,9 +102,9 @@ public class NetworkManager : MonoBehaviour
         }
     }
 
-    private void Connect(string address, int port)
+    private void Connect(string address, int port, string peerNickname = "")
     {
-        AddPeer(new TcpClient(address, port));
+        AddPeer(new TcpClient(address, port), peerNickname);
     }
 
     private void AcceptLoop()
@@ -113,13 +117,13 @@ public class NetworkManager : MonoBehaviour
         catch (SocketException) { }
     }
 
-    private void AddPeer(TcpClient tcp)
+    private void AddPeer(TcpClient tcp, string peerNickname = "")
     {
-        Peer p = new Peer { tcp = tcp, writer = new StreamWriter(tcp.GetStream()) { AutoFlush = true } };
+        Peer p = new Peer {nickname = peerNickname, tcp = tcp, writer = new StreamWriter(tcp.GetStream()) { AutoFlush = true } };
         lock (peers)
             peers.Add(p);
         Debug.Log($"[Net] TCP connected {tcp.Client.RemoteEndPoint}");
-        Send(p, $"HELLO {tcpPort} {udpPort}");
+        Send(p, $"HELLO {tcpPort} {udpPort} {nickname}");
         new Thread(() => PeerRxLoop(p)) { IsBackground = true }.Start();
     }
 
@@ -153,9 +157,10 @@ public class NetworkManager : MonoBehaviour
                 {
                     p.tcpPort = int.Parse(parts[1]);
                     p.udpEndPoint = new IPEndPoint(ip, int.Parse(parts[2]));
+                    p.nickname = parts[3];
                     foreach (Peer o in peers)
                         if (o != p && o.tcpPort != 0)
-                            others += $" {((IPEndPoint)o.tcp.Client.RemoteEndPoint).Address}:{o.tcpPort}";
+                            others += $" {((IPEndPoint)o.tcp.Client.RemoteEndPoint).Address}:{o.tcpPort}:{o.nickname}";
                 }
                 Debug.Log($"[Net] HELLO from {ip} tcp {parts[1]} udp {parts[2]}");
                 if (isServer)
@@ -166,12 +171,17 @@ public class NetworkManager : MonoBehaviour
                 for (int i = 1; i < parts.Length; i++)
                 {
                     string[] ep = parts[i].Split(':');
-                    Connect(ep[0], int.Parse(ep[1]));
+                    Connect(ep[0], int.Parse(ep[1]), ep[2]);
                 }
                 break;
 
             case "MSG":
                 Debug.Log($"[TCP] {p.tcp.Client.RemoteEndPoint}: {line.Substring(4)}");
+                break;
+
+            case "CHAT":
+                Debug.Log($"[CHAT] received");
+                ChatManager.instance.ReceiveMessage(parts[1]);
                 break;
         }
     }
@@ -189,6 +199,11 @@ public class NetworkManager : MonoBehaviour
             catch (SocketException) { } // Windows raises ICMP "port unreachable" on the next Receive
             catch (ObjectDisposedException) { return; }
         }
+    }
+
+    public void Send(string message)
+    {
+        Send(peers.Find(p => p.nickname == nickname), message);
     }
 
     private static void Send(Peer p, string line)

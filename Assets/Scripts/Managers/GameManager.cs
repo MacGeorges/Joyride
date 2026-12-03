@@ -6,6 +6,14 @@ public class GameManager : MonoBehaviour
     [SerializeField]
     private SessionParameters sessionParameters;
 
+    public SessionParameters SessionParameters
+    {
+        get
+        {
+            return sessionParameters;
+        }
+    }
+
     [SerializeField]
     private InputActionAsset actionMap;
 
