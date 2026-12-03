@@ -11,7 +11,7 @@ public class ChatManager : MonoBehaviour
     private Queue<ChatMessage> queueMessages = new Queue<ChatMessage>();
 
     [SerializeField]
-    private Transform messagePrefab;
+    private ChatMessageController messagePrefab;
 
     [SerializeField]
     private Transform messagesRoot;
@@ -29,8 +29,14 @@ public class ChatManager : MonoBehaviour
     private void Update()
     {
         lock (queueMessages)
+        {
             while (queueMessages.Count > 0)
+            {
                 chatMessages.Add(queueMessages.Dequeue());
+                ChatMessageController newMessage = Instantiate(messagePrefab, messagesRoot);
+                newMessage.Init(chatMessages[chatMessages.Count - 1]);
+            }
+        }                
     }
 
     public void SendMessage()
