@@ -25,15 +25,6 @@ public class NetworkManager : MonoBehaviour
     [SerializeField]
     private float debugInterval = 2f;
 
-    private class Peer
-    {
-        public string nickname;
-        public TcpClient tcp;
-        public StreamWriter writer;
-        public int tcpPort;
-        public IPEndPoint udpEndPoint;
-    }
-
     private readonly List<Peer> peers = new List<Peer>();
     private TcpListener tcp;
     private UdpClient udp;
@@ -73,7 +64,7 @@ public class NetworkManager : MonoBehaviour
             Connect(serverAddress, hostTcpPort);
     }
 
-    private void Update()
+    /*private void Update()
     {
         timer += Time.deltaTime;
         if (timer < debugInterval)
@@ -91,7 +82,7 @@ public class NetworkManager : MonoBehaviour
                     udp.Send(udpData, udpData.Length, p.udpEndPoint);
             }
         }
-    }
+    }*/
 
     private void OnDestroy()
     {
@@ -187,6 +178,11 @@ public class NetworkManager : MonoBehaviour
                 Debug.Log($"[CHAT] received");
                 ChatManager.instance.ReceiveMessage(line.Substring(5));
                 break;
+
+            case "VEHICLE_UPDATE":
+                VehicleState state = JsonUtility.FromJson<VehicleState>(line.Substring(15));
+                VehicleManager.instance.UpdateVehicleState(state);
+                break;
         }
     }
 
@@ -207,7 +203,6 @@ public class NetworkManager : MonoBehaviour
 
     public void Multicast(string message)
     {
-        Debug.Log("Multicasting: " +message);
         lock (peers)
         {
             foreach (Peer p in peers)

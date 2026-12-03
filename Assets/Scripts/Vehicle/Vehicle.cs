@@ -1,0 +1,57 @@
+using UnityEngine;
+
+public class Vehicle :MonoBehaviour
+{
+    public Camera camera;
+
+    [SerializeField]
+    private int ID = -1;
+
+    [SerializeField]
+    private float speed;
+    [SerializeField]
+    private float steerSpeed;
+
+    public float Speed { get { return speed; } }
+    public float SteerSpeed { get { return steerSpeed; } }
+
+    private Vector3 lastPosition;
+    private Quaternion lastRotation;
+    private Vector3 lastLinearVelocity;
+    private Vector3 lastAngularVelocity;
+
+    public Rigidbody rigidbody;
+
+    private void Start()
+    {
+        lastPosition = transform.position;
+        lastRotation = transform.rotation;
+        lastLinearVelocity = rigidbody.linearVelocity;
+        lastAngularVelocity = rigidbody.angularVelocity;
+    }
+
+    public void Initialize(int newID)
+    {
+        ID = newID;
+    }
+
+    private void Update()
+    {
+        if (ID == -1) { return; }
+
+        if ((transform.position != lastPosition) || (transform.rotation != lastRotation) || (rigidbody.linearVelocity != lastLinearVelocity) || (rigidbody.angularVelocity != lastAngularVelocity))
+        {
+            NetworkManager.instance.Multicast($"VEHICLE_UPDATE {JsonUtility.ToJson(new VehicleState(ID, transform.position, transform.rotation, rigidbody.linearVelocity, rigidbody.angularVelocity))}");
+        }
+
+        lastPosition = transform.position;
+        lastRotation = transform.rotation;
+        lastLinearVelocity = rigidbody.linearVelocity;
+        lastAngularVelocity = rigidbody.angularVelocity;
+    }
+
+    public void PlayStartAnim()
+    {
+
+    }
+}
