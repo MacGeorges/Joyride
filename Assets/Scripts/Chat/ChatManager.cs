@@ -1,7 +1,5 @@
 using NUnit.Framework;
 using System.Collections.Generic;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using TMPro;
 using UnityEngine;
 
@@ -9,6 +7,8 @@ public class ChatManager : MonoBehaviour
 {
     [SerializeField]
     private List<ChatMessage> chatMessages = new List<ChatMessage>();
+
+    private Queue<ChatMessage> queueMessages = new Queue<ChatMessage>();
 
     [SerializeField]
     private Transform messagePrefab;
@@ -26,6 +26,13 @@ public class ChatManager : MonoBehaviour
         instance = this;
     }
 
+    private void Update()
+    {
+        lock (queueMessages)
+            while (queueMessages.Count > 0)
+                chatMessages.Add(queueMessages.Dequeue());
+    }
+
     public void SendMessage()
     {
         if (!string.IsNullOrEmpty(messageInput.text))
@@ -33,19 +40,21 @@ public class ChatManager : MonoBehaviour
             ChatMessage newMessage = new ChatMessage
             {
                 Sender = GameManager.instance.SessionParameters.PlayerNickname,
-                Time = System.DateTime.Now,
+                Time = System.DateTime.Now.Hour + ":" + System.DateTime.Now.Minute,
                 Message = messageInput.text
             };
-            chatMessages.Add(newMessage);
             messageInput.text = string.Empty;
 
-            NetworkManager.instance.Send($"CHAT" + JsonSerializer.Serialize(newMessage));
+            NetworkManager.instance.Multicast($"CHAT " + JsonUtility.ToJson(newMessage));
         }
     }
 
     public void ReceiveMessage(string jsonMessage)
     {
-        ChatMessage receivedMessage = JsonSerializer.Deserialize<ChatMessage>(jsonMessage);
-        chatMessages.Add(receivedMessage);
+        Debug.Log("Received message: " + jsonMessage);
+        ChatMessage receivedMessage = JsonUtility.FromJson<ChatMessage>(jsonMessage);
+
+        lock (queueMessages)
+            queueMessages.Enqueue(receivedMessage);
     }
 }

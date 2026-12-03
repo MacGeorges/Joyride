@@ -2709,7 +2709,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 382382339}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2045615538}
+        m_TargetAssemblyTypeName: ChatManager, Assembly-CSharp
+        m_MethodName: SendMessage
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &382382339
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11491,6 +11503,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChatManager
   chatMessages: []
+  messagePrefab: {fileID: 0}
+  messagesRoot: {fileID: 1613885596}
+  messageInput: {fileID: 1932229267}
 --- !u!1001 &2047234288
 PrefabInstance:
   m_ObjectHideFlags: 0

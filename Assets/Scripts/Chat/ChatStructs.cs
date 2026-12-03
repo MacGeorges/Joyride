@@ -7,6 +7,6 @@ public class ChatStructs {}
 public struct ChatMessage
 {
     public string Sender;
-    public DateTime Time;
+    public string Time;
     public string Message;
 }

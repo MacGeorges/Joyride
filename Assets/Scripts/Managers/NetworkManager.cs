@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 public class NetworkManager : MonoBehaviour
@@ -64,6 +65,10 @@ public class NetworkManager : MonoBehaviour
         new Thread(UdpLoop) { IsBackground = true }.Start();
 
         Debug.Log($"[Net] {(isServer ? "Host" : "Client")} listening TCP {tcpPort} / UDP {udpPort}");
+
+        TcpClient tmpTCP = new TcpClient("127.0.0.1", tcpPort);
+        Peer self = new Peer { nickname = nickname, tcp = tmpTCP, writer = new StreamWriter(tmpTCP.GetStream()) { AutoFlush = true } };
+        new Thread(() => PeerRxLoop(self)) { IsBackground = true }.Start();
 
         if (!isServer)
             Connect(serverAddress, hostTcpPort);
@@ -181,7 +186,7 @@ public class NetworkManager : MonoBehaviour
 
             case "CHAT":
                 Debug.Log($"[CHAT] received");
-                ChatManager.instance.ReceiveMessage(parts[1]);
+                ChatManager.instance.ReceiveMessage(line.Substring(5));
                 break;
         }
     }
@@ -201,9 +206,16 @@ public class NetworkManager : MonoBehaviour
         }
     }
 
-    public void Send(string message)
+    public void Multicast(string message)
     {
-        Send(peers.Find(p => p.nickname == nickname), message);
+        Debug.Log("Multicasting: " +message);
+        lock (peers)
+        {
+            foreach (Peer p in peers)
+            {
+                Send(p, message);
+            }
+        }
     }
 
     private static void Send(Peer p, string line)
