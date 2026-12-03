@@ -5,4 +5,5 @@ public class SessionParameters : ScriptableObject
 {
     public bool isServer;
     public string serverAddress;
+    public string PlayerNickname;
 }

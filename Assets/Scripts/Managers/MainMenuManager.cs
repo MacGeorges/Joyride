@@ -10,6 +10,11 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField]
     private TMP_InputField serverAddressInputField;
 
+    [SerializeField]
+    private TMP_InputField nicknameInputField;
+    [SerializeField]
+    private GameObject nicknamePanel;
+
     public void StartServer()
     {
         sessionParameters.isServer = true;
@@ -21,5 +26,14 @@ public class MainMenuManager : MonoBehaviour
         sessionParameters.isServer = false;
         sessionParameters.serverAddress = serverAddressInputField.text;
         SceneManager.LoadScene("City");
+    }
+
+    public void ValidateNickname()
+    {
+        if(!string.IsNullOrEmpty(nicknameInputField.text))
+        {
+            sessionParameters.PlayerNickname = nicknameInputField.text;
+            nicknamePanel.SetActive(false);
+        }
     }
 }
