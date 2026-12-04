@@ -8,7 +8,30 @@ public class Car : Vehicle
     private bool PNJControlled = false;
 
     [SerializeField]
+    private Transform bodiesRoot;
+
+    [SerializeField]
+    private List<Transform> parkedExcluded;
+
+    [SerializeField]
     private List<Transform> turningWheels;
+
+    public void Initialize(bool isParked = false)
+    {
+        List<Transform> bodiesList = new List<Transform>();
+
+        foreach (Transform body in bodiesRoot)
+        {
+            if(isParked && parkedExcluded.Contains(body))
+            {
+                continue;
+            }
+
+            bodiesList.Add(body);
+        }
+
+        bodiesList[Random.Range(0, bodiesList.Count)].gameObject.SetActive(true);
+    }
 
     public void TurnWheels(float leftRight)
     {

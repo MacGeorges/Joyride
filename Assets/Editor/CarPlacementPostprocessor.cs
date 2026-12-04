@@ -1,20 +1,19 @@
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-// Adds a "CarPlacements" child to Environment models on import, holding one empty per possible car location,
-// each with a CarSpawnLocation component. A point's +X is the car's forward (cars drive along their local +X).
+// Tools > Generate Car Placements: under every Environment model instance in the open scene, replaces the "CarPlacements" child
+// with one holding one empty per possible car location, each with a CarSpawnLocation component.
+// A point's +X is the car's forward (cars drive along their local +X).
 // - Road_N:     along every lane of the Env_Asphalt / Env_Dirt rectangles of *_Roads meshes, one per interval, facing the traffic
 // - Parking_N:  one per stall (the slot between two neighbouring white stall lines standing on Env_Parking)
 // - Driveway_N: one per 3.5 m wide Env_Concrete rectangle of *_Blocks meshes
-// The interval (longest vehicle prefab + 1 m) is read from IntervalFile, written by Tools > Generate Car Placements,
-// which also reimports the models. Run it again after changing a vehicle prefab or a setting below.
-public class CarPlacementPostprocessor : AssetPostprocessor
+// The road interval is the longest vehicle model in VehicleModels + 1 m.
+public static class CarPlacementPostprocessor
 {
     const bool RightHandTraffic = true;
-    const string IntervalFile = "Assets/Models/Environment/CarPlacementInterval.txt";
+    const string EnvironmentModels = "Assets/Models/Environment/";
+    const string VehicleModels = "Assets/Models/Cars";
 
     const float Eps = 0.01f;
     const float LineMaxWidth = 0.2f;              // lane and stall lines are 0.15 m wide; crosswalk stripes (0.6 m) are not
@@ -38,35 +37,34 @@ public class CarPlacementPostprocessor : AssetPostprocessor
 
     enum Bound { Edge, Yellow, White }
 
-    public override uint GetVersion() => 1;
-
     [MenuItem("Tools/Generate Car Placements")]
     static void Generate()
     {
         float longest = 0f;
-        foreach (var guid in AssetDatabase.FindAssets("t:Prefab"))
+        foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { VehicleModels }))
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
-            if (prefab != null && prefab.GetComponent<Vehicle>() != null) longest = Mathf.Max(longest, Length(prefab));
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            if (model != null) longest = Mathf.Max(longest, Length(model));
         }
-        File.WriteAllText(IntervalFile, (longest + 1f).ToString(CultureInfo.InvariantCulture));
-        Debug.Log($"Car placement interval: {longest + 1f} m");
+        float interval = longest + 1f;
+        Debug.Log($"Car placement interval: {interval} m");
 
-        AssetDatabase.StartAssetEditing();
-        try
+        var roots = new List<GameObject>();
+        foreach (var t in Object.FindObjectsByType<Transform>())
         {
-            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets/Models/Environment" }))
-                AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
+            if (!PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)) continue;
+            string path = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject);
+            if (path != null && path.StartsWith(EnvironmentModels)) roots.Add(t.gameObject);
         }
-        finally { AssetDatabase.StopAssetEditing(); }
+        foreach (var root in roots) Place(root, interval);
     }
 
-    // Extent of the prefab's meshes along its local X, the driving axis.
-    static float Length(GameObject prefab)
+    // Longest horizontal extent (X or Z) of the model's meshes.
+    static float Length(GameObject model)
     {
-        float min = float.MaxValue, max = float.MinValue;
-        var toRoot = prefab.transform.worldToLocalMatrix;
-        foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
+        Vector3 min = Vector3.positiveInfinity, max = Vector3.negativeInfinity;
+        var toRoot = model.transform.worldToLocalMatrix;
+        foreach (var mf in model.GetComponentsInChildren<MeshFilter>(true))
         {
             if (mf.sharedMesh == null) continue;
             var m = toRoot * mf.transform.localToWorldMatrix;
@@ -74,24 +72,24 @@ public class CarPlacementPostprocessor : AssetPostprocessor
             for (int i = 0; i < 8; i++)
             {
                 var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
-                float x = m.MultiplyPoint3x4(corner).x;
-                min = Mathf.Min(min, x);
-                max = Mathf.Max(max, x);
+                var p = m.MultiplyPoint3x4(corner);
+                min = Vector3.Min(min, p);
+                max = Vector3.Max(max, p);
             }
         }
-        return max > min ? max - min : 0f;
+        return max.x > min.x ? Mathf.Max(max.x - min.x, max.z - min.z) : 0f;
     }
 
-    void OnPostprocessModel(GameObject root)
+    static void Place(GameObject root, float interval)
     {
-        string path = assetPath.Replace('\\', '/');
-        if (!path.StartsWith("Assets/Models/Environment/") || !File.Exists(IntervalFile)) return;
-        float interval = float.Parse(File.ReadAllText(IntervalFile).Trim(), CultureInfo.InvariantCulture);
-
         // Same space as the mesh vertices (x = East, y = Up, z = North), as the Colliders child.
         var meshChild = root.GetComponentInChildren<MeshFilter>(true);
+        var parent = meshChild != null ? meshChild.transform.parent : root.transform;
+        var old = parent.Find("CarPlacements");
+        if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
         var holder = new GameObject("CarPlacements").transform;
-        holder.SetParent(meshChild != null ? meshChild.transform.parent : root.transform, false);
+        Undo.RegisterCreatedObjectUndo(holder.gameObject, "Generate Car Placements");
+        holder.SetParent(parent, false);
         if (meshChild != null)
         {
             holder.localPosition = meshChild.transform.localPosition;
