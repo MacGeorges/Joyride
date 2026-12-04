@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 public class CarPlacementSpawner : MonoBehaviour
 {
-    [MenuItem("Tools/Generate Car Placements")]
+    [MenuItem("Tools/Generate Cars")]
     static void Generate()
     {
         List<CarSpawnLocation> spawnLocations = new List<CarSpawnLocation>(FindObjectsByType<CarSpawnLocation>());
