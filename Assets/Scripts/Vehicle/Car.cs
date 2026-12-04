@@ -5,6 +5,9 @@ using System.Collections.Generic;
 public class Car : Vehicle
 {
     [SerializeField]
+    private bool PNJControlled = false;
+
+    [SerializeField]
     private List<Transform> turningWheels;
 
     public void TurnWheels(float leftRight)
