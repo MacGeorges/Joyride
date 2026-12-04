@@ -9,9 +9,10 @@ public class CarPlacementSpawner : MonoBehaviour
     {
         List<CarSpawnLocation> spawnLocations = new List<CarSpawnLocation>(FindObjectsByType<CarSpawnLocation>());
 
+        Car carPrefab = AssetDatabase.LoadAssetAtPath<Car>("Assets/Prefabs/Car.prefab");
+
         foreach (CarSpawnLocation spawnLocation in spawnLocations)
         {
-            GameObject carPrefab = Resources.Load<GameObject>("Car");
             if (carPrefab != null)
             {
                 Car carInstance = PrefabUtility.InstantiatePrefab(carPrefab) as Car;
