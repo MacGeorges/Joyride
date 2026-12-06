@@ -160,6 +160,7 @@ public class NetworkManager : MonoBehaviour
                 Debug.Log($"[Net] HELLO from {ip} tcp {parts[1]} udp {parts[2]}");
                 if (isServer)
                     Send(p, "PEERS" + others);
+                    VehicleManager.instance.AssignVehicle(p);
                 break;
 
             case "PEERS":
@@ -177,6 +178,11 @@ public class NetworkManager : MonoBehaviour
             case "CHAT":
                 Debug.Log($"[CHAT] received");
                 ChatManager.instance.ReceiveMessage(line.Substring(5));
+                break;
+
+            case "VEHICLE_ASSIGNED":
+                Debug.Log("VEHICLE assigned: " + line.Substring(17));
+                GameManager.instance.SetCurrentVehicle(VehicleManager.instance.cars[int.Parse(line.Substring(17))]);
                 break;
 
             case "VEHICLE_UPDATE":
@@ -212,7 +218,7 @@ public class NetworkManager : MonoBehaviour
         }
     }
 
-    private static void Send(Peer p, string line)
+    public void Send(Peer p, string line)
     {
         try
         {

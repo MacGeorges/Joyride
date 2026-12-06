@@ -4,8 +4,7 @@ public class Vehicle :MonoBehaviour
 {
     public Camera camera;
 
-    [SerializeField]
-    private int ID = -1;
+    public int ID { get; private set; } = -1;
 
     [SerializeField]
     private float speed;

@@ -7,6 +7,10 @@ public class Car : Vehicle
     [SerializeField]
     private bool PNJControlled = false;
 
+    public bool isPNJControlled { get { return PNJControlled; } }
+
+    public bool isParked { get; private set; }
+
     [SerializeField]
     private Transform bodiesRoot;
 
@@ -18,6 +22,8 @@ public class Car : Vehicle
 
     public void Initialize(bool isParked = false)
     {
+        this.isParked = isParked;
+
         List<Transform> bodiesList = new List<Transform>();
 
         foreach (Transform body in bodiesRoot)
