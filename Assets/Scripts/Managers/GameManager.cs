@@ -34,17 +34,25 @@ public class GameManager : MonoBehaviour
         NetworkManager.instance.Initialize(sessionParameters);
     }
 
-    public void SetCurrentVehicle(Vehicle newVehicle)
+    public void SetCurrentVehicle(VehicleDriver newVehicle)
     {
-        if(currentVehicle)
-        {
-            currentVehicle.camera.enabled = false;
-        }
-        
-        currentVehicle = newVehicle;
+        Vehicle vehicle = VehicleManager.instance.cars[newVehicle.vehicleID];
 
-        currentVehicle.camera.gameObject.SetActive(true);
-        currentVehicle.mapCamera.gameObject.SetActive(true);
+        if (newVehicle.nickname == GameManager.instance.sessionParameters.PlayerNickname)
+        {
+            if (currentVehicle)
+            {
+                currentVehicle.camera.gameObject.SetActive(false);
+                currentVehicle.mapCamera.gameObject.SetActive(false);
+            }
+
+            currentVehicle = vehicle;
+
+            currentVehicle.camera.gameObject.SetActive(true);
+            currentVehicle.mapCamera.gameObject.SetActive(true);
+        }
+
+        vehicle.PlayerControlled(newVehicle.nickname);
 
         Debug.Log("Vehicle set! ", currentVehicle.gameObject);
     }

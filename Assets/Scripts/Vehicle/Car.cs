@@ -1,18 +1,8 @@
-using NUnit.Framework;
 using UnityEngine;
 using System.Collections.Generic;
 
 public class Car : Vehicle
 {
-    [SerializeField]
-    private bool PNJControlled = false;
-
-    public bool isPNJControlled { get { return PNJControlled; } }
-
-    [SerializeField]
-    private bool parked = false;
-    public bool isParked { get { return parked; } }
-
     [SerializeField]
     private Transform bodiesRoot;
 
@@ -24,8 +14,6 @@ public class Car : Vehicle
 
     public void Initialize(bool isParked = false)
     {
-        parked = isParked;
-
         List<Transform> bodiesList = new List<Transform>();
 
         foreach (Transform body in bodiesRoot)

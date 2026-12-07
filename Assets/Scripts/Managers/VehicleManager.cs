@@ -48,7 +48,7 @@ public class VehicleManager : MonoBehaviour
     public void AssignVehicle(Peer p)
     {
         Debug.Log("[VehicleManager] Assigning vehicle to " + p.nickname);
-        Car car = cars.Find(c => c.isPNJControlled == true || c.isParked == true);
+        Car car = cars.Find(c => c.isNPCControlled == true || c.isParked == true);
 
         if(!car)
         {
@@ -58,6 +58,7 @@ public class VehicleManager : MonoBehaviour
 
         Debug.Log("[VehicleManager] Assigning vehicle " + car.ID);
 
-        NetworkManager.instance.Send(p, "VEHICLE_ASSIGNED " + car.ID);
+        //NetworkManager.instance.Send(p, "VEHICLE_ASSIGNED " + JsonUtility.ToJson(new VehicleDriver(car.ID, p.nickname)));
+        NetworkManager.instance.Multicast("VEHICLE_ASSIGNED " + JsonUtility.ToJson(new VehicleDriver(car.ID, p.nickname)));
     }
 }

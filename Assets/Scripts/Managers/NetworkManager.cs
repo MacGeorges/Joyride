@@ -9,9 +9,7 @@ using System.Threading;
 using UnityEngine;
 
 public class NetworkManager : MonoBehaviour
-{
-    [SerializeField]
-    private bool isServer = true;
+{    public bool isServer { get; private set; } = true;
     [SerializeField]
     private string nickname;
     [SerializeField]
@@ -192,7 +190,7 @@ public class NetworkManager : MonoBehaviour
 
             case "VEHICLE_ASSIGNED":
                 Debug.Log("VEHICLE assigned: " + line.Substring(17));
-                GameManager.instance.SetCurrentVehicle(VehicleManager.instance.cars[int.Parse(line.Substring(17))]);
+                GameManager.instance.SetCurrentVehicle(JsonUtility.FromJson<VehicleDriver>(line.Substring(17)));
                 break;
 
             case "VEHICLE_UPDATE":

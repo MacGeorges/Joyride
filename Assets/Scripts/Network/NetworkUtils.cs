@@ -45,3 +45,15 @@ public struct NetworkMessage
         this.line = line;
     }
 }
+
+public struct VehicleDriver
+{
+    public int vehicleID;
+    public string nickname;
+
+    public VehicleDriver(int vehicleID, string nickname) : this()
+    {
+        this.vehicleID = vehicleID;
+        this.nickname = nickname;
+    }
+}

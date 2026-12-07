@@ -9,6 +9,16 @@ public class Vehicle :MonoBehaviour
     public int ID { get; private set; } = -1;
 
     [SerializeField]
+    private bool parked = false;
+    public bool isParked { get { return parked; } }
+
+    [SerializeField]
+    private bool NPCControlled = true;
+    public bool isNPCControlled { get { return NPCControlled; } }
+
+    public string driver { get; private set; } = "";
+
+    [SerializeField]
     private float speed;
     [SerializeField]
     private float steerSpeed;
@@ -48,8 +58,11 @@ public class Vehicle :MonoBehaviour
         //if ((transform.position != lastPosition) || (transform.rotation != lastRotation))// || (rigidbody.linearVelocity != lastLinearVelocity) || (rigidbody.angularVelocity != lastAngularVelocity))
         if ((transform.position - lastPosition).magnitude > 0.01f || (transform.rotation.eulerAngles - lastRotation.eulerAngles).magnitude > 0.01f)
         {
-            Debug.Log("Vehicle Update " + ID);
-            NetworkManager.instance.Multicast($"VEHICLE_UPDATE {JsonUtility.ToJson(new VehicleState(ID, transform.position, transform.rotation, rigidbody.linearVelocity, rigidbody.angularVelocity))}");
+            if((GameManager.instance.currentVehicle == this) || (NPCControlled && NetworkManager.instance.isServer))
+            {
+                Debug.Log("Vehicle Update " + ID);
+                NetworkManager.instance.Multicast($"VEHICLE_UPDATE {JsonUtility.ToJson(new VehicleState(ID, transform.position, transform.rotation, rigidbody.linearVelocity, rigidbody.angularVelocity))}");
+            }
         }
 
         lastPosition = transform.position;
@@ -61,5 +74,12 @@ public class Vehicle :MonoBehaviour
     public void PlayStartAnim()
     {
 
+    }
+
+    public void PlayerControlled(string playerNickname)
+    {
+        driver = playerNickname;
+        NPCControlled = false;
+        parked = false;
     }
 }
