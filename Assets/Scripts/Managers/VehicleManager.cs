@@ -38,27 +38,28 @@ public class VehicleManager : MonoBehaviour
         if(cars[state.ID] != GameManager.instance.currentVehicle)
         {
             Car car = cars[state.ID];
-            car.transform.position = state.position;
-            car.transform.rotation = state.rotation;
+            car.rigidbody.position = state.position;
+            car.rigidbody.rotation = state.rotation;
             car.rigidbody.linearVelocity = state.linearVelocity;
             car.rigidbody.angularVelocity = state.angularVelocity;
         }
     }
 
-    public void AssignVehicle(Peer p)
+    public void AssignVehicle(Peer peer)
     {
-        Debug.Log("[VehicleManager] Assigning vehicle to " + p.nickname);
+        Debug.Log("[VehicleManager] Assigning vehicle to " + peer.nickname);
         Car car = cars.Find(c => c.isNPCControlled == true || c.isParked == true);
 
         if(!car)
         {
-            Debug.LogWarning("[VehicleManager] No available vehicle to assign to " + p.nickname);
+            Debug.LogWarning("[VehicleManager] No available vehicle to assign to " + peer.nickname);
             return;
         }
 
         Debug.Log("[VehicleManager] Assigning vehicle " + car.ID);
 
         //NetworkManager.instance.Send(p, "VEHICLE_ASSIGNED " + JsonUtility.ToJson(new VehicleDriver(car.ID, p.nickname)));
-        NetworkManager.instance.Multicast("VEHICLE_ASSIGNED " + JsonUtility.ToJson(new VehicleDriver(car.ID, p.nickname)));
+        NetworkManager.instance.Broadcast("VEHICLE_ASSIGNED " + JsonUtility.ToJson(new VehicleDriver(car.ID, peer.nickname)));
+        GameManager.instance.SetCurrentVehicle(new VehicleDriver(car.ID, peer.nickname));
     }
 }

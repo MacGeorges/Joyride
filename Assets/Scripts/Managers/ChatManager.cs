@@ -50,7 +50,7 @@ public class ChatManager : MonoBehaviour
             };
             messageInput.text = string.Empty;
 
-            NetworkManager.instance.Multicast($"CHAT " + JsonUtility.ToJson(newMessage));
+            NetworkManager.instance.Broadcast($"CHAT " + JsonUtility.ToJson(newMessage));
         }
     }
 

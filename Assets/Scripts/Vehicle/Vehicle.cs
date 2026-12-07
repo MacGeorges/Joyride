@@ -55,13 +55,13 @@ public class Vehicle :MonoBehaviour
     {
         if (ID == -1 || !shouldUpdate) { return; }
 
-        //if ((transform.position != lastPosition) || (transform.rotation != lastRotation))// || (rigidbody.linearVelocity != lastLinearVelocity) || (rigidbody.angularVelocity != lastAngularVelocity))
-        if ((transform.position - lastPosition).magnitude > 0.01f || (transform.rotation.eulerAngles - lastRotation.eulerAngles).magnitude > 0.01f)
+        if ((GameManager.instance.currentVehicle == this) || (NPCControlled && NetworkManager.instance.isServer))
         {
-            if((GameManager.instance.currentVehicle == this) || (NPCControlled && NetworkManager.instance.isServer))
+            //if ((transform.position != lastPosition) || (transform.rotation != lastRotation))// || (rigidbody.linearVelocity != lastLinearVelocity) || (rigidbody.angularVelocity != lastAngularVelocity))
+            if ((transform.position - lastPosition).magnitude > 0.01f || (transform.rotation.eulerAngles - lastRotation.eulerAngles).magnitude > 0.01f)
             {
-                Debug.Log("Vehicle Update " + ID);
-                NetworkManager.instance.Multicast($"VEHICLE_UPDATE {JsonUtility.ToJson(new VehicleState(ID, transform.position, transform.rotation, rigidbody.linearVelocity, rigidbody.angularVelocity))}");
+                //Debug.Log("Vehicle Update " + ID);
+                NetworkManager.instance.Broadcast($"VEHICLE_UPDATE {JsonUtility.ToJson(new VehicleState(ID, transform.position, transform.rotation, rigidbody.linearVelocity, rigidbody.angularVelocity))}");
             }
         }
 

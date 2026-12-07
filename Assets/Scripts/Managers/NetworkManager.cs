@@ -21,7 +21,7 @@ public class NetworkManager : MonoBehaviour
     [SerializeField]
     private int udpPort = 7778;
 
-    public Peer serverPeer { get; private set; }
+    public Peer selfPeer { get; private set; }
 
     private readonly List<Peer> peers = new List<Peer>();
     private TcpListener tcp;
@@ -56,8 +56,8 @@ public class NetworkManager : MonoBehaviour
         Debug.Log($"[Net] {(isServer ? "Host" : "Client")} listening TCP {tcpPort} / UDP {udpPort}");
 
         TcpClient tmpTCP = new TcpClient("127.0.0.1", tcpPort);
-        serverPeer = new Peer {isServer = true, nickname = nickname, tcp = tmpTCP, writer = new StreamWriter(tmpTCP.GetStream()) { AutoFlush = true } };
-        new Thread(() => PeerRxLoop(serverPeer)) { IsBackground = true }.Start();
+        selfPeer = new Peer {isServer = isServer, nickname = nickname, tcp = tmpTCP, writer = new StreamWriter(tmpTCP.GetStream()) { AutoFlush = true } };
+        new Thread(() => PeerRxLoop(selfPeer)) { IsBackground = true }.Start();
 
         if (!isServer)
             Connect(serverAddress, hostTcpPort);
@@ -109,7 +109,7 @@ public class NetworkManager : MonoBehaviour
         lock (peers)
             peers.Add(p);
         Debug.Log($"[Net] TCP connected {tcp.Client.RemoteEndPoint}");
-        Send(p, $"HELLO {tcpPort} {udpPort} {nickname}");
+        Unicast(p, $"HELLO {tcpPort} {udpPort} {nickname}");
         new Thread(() => PeerRxLoop(p)) { IsBackground = true }.Start();
     }
 
@@ -145,29 +145,33 @@ public class NetworkManager : MonoBehaviour
         }
     }
 
-    private void HandleMessage(Peer p, string line)
+    private void HandleMessage(Peer peer, string line)
     {
         string[] parts = line.Split(' ');
         switch (parts[0])
         {
             case "HELLO":
-                IPAddress ip = ((IPEndPoint)p.tcp.Client.RemoteEndPoint).Address;
+                IPAddress ip = ((IPEndPoint)peer.tcp.Client.RemoteEndPoint).Address;
                 string others = "";
                 lock (peers)
                 {
-                    p.tcpPort = int.Parse(parts[1]);
-                    p.udpEndPoint = new IPEndPoint(ip, int.Parse(parts[2]));
-                    p.nickname = parts[3];
-                    foreach (Peer o in peers)
-                        if (o != p && o.tcpPort != 0)
-                            others += $" {((IPEndPoint)o.tcp.Client.RemoteEndPoint).Address}:{o.tcpPort}:{o.nickname}";
+                    peer.tcpPort = int.Parse(parts[1]);
+                    peer.udpEndPoint = new IPEndPoint(ip, int.Parse(parts[2]));
+                    peer.nickname = parts[3];
+                    foreach (Peer other in peers)
+                    {
+                        if (other != peer && other.tcpPort != 0)
+                        {
+                            others += $" {((IPEndPoint)other.tcp.Client.RemoteEndPoint).Address}:{other.tcpPort}:{other.nickname}";
+                        }
+                    }
                 }
                 Debug.Log($"[Net] HELLO from {ip} tcp {parts[1]} udp {parts[2]}");
                 if (isServer)
                 {
-                    Send(p, "PEERS" + others);
+                    Unicast(peer, "PEERS" + others);
 
-                    VehicleManager.instance.AssignVehicle(p);
+                    VehicleManager.instance.AssignVehicle(peer);
                 }
                 break;
 
@@ -180,7 +184,7 @@ public class NetworkManager : MonoBehaviour
                 break;
 
             case "MSG":
-                Debug.Log($"[TCP] {p.tcp.Client.RemoteEndPoint}: {line.Substring(4)}");
+                Debug.Log($"[TCP] {peer.tcp.Client.RemoteEndPoint}: {line.Substring(4)}");
                 break;
 
             case "CHAT":
@@ -215,18 +219,21 @@ public class NetworkManager : MonoBehaviour
         }
     }
 
-    public void Multicast(string message)
+    public void Broadcast(string message)
     {
         lock (peers)
         {
-            foreach (Peer p in peers)
+            foreach (Peer peer in peers)
             {
-                Send(p, message);
+                if (!peer.tcp.Client.RemoteEndPoint.Equals(selfPeer.tcp.Client.LocalEndPoint))
+                {
+                    Unicast(peer, message);
+                }
             }
         }
     }
 
-    public void Send(Peer p, string line)
+    public void Unicast(Peer p, string line)
     {
         try
         {
