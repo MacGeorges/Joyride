@@ -23,6 +23,8 @@ public class VehicleManager : MonoBehaviour
                 vehicle.Initialize(i);
             }
         }
+
+        Debug.Log("VehicleManager Cars initialized " + cars.Count);
     }
 
     public void UpdateVehicleState(VehicleState state)
@@ -45,7 +47,16 @@ public class VehicleManager : MonoBehaviour
 
     public void AssignVehicle(Peer p)
     {
+        Debug.Log("[VehicleManager] Assigning vehicle to " + p.nickname);
         Car car = cars.Find(c => c.isPNJControlled == true || c.isParked == true);
+
+        if(!car)
+        {
+            Debug.LogWarning("[VehicleManager] No available vehicle to assign to " + p.nickname);
+            return;
+        }
+
+        Debug.Log("[VehicleManager] Assigning vehicle " + car.ID);
 
         NetworkManager.instance.Send(p, "VEHICLE_ASSIGNED " + car.ID);
     }

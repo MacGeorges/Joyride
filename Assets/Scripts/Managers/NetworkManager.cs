@@ -22,15 +22,16 @@ public class NetworkManager : MonoBehaviour
     private int tcpPort = 7777;
     [SerializeField]
     private int udpPort = 7778;
-    [SerializeField]
-    private float debugInterval = 2f;
+
+    public Peer serverPeer { get; private set; }
 
     private readonly List<Peer> peers = new List<Peer>();
     private TcpListener tcp;
     private UdpClient udp;
+
     private volatile bool running;
-    private float timer;
-    private int counter;
+
+    private List<NetworkMessage> messageQueue = new List<NetworkMessage>();
 
     public static NetworkManager instance { get; private set; }
 
@@ -57,32 +58,24 @@ public class NetworkManager : MonoBehaviour
         Debug.Log($"[Net] {(isServer ? "Host" : "Client")} listening TCP {tcpPort} / UDP {udpPort}");
 
         TcpClient tmpTCP = new TcpClient("127.0.0.1", tcpPort);
-        Peer self = new Peer { nickname = nickname, tcp = tmpTCP, writer = new StreamWriter(tmpTCP.GetStream()) { AutoFlush = true } };
-        new Thread(() => PeerRxLoop(self)) { IsBackground = true }.Start();
+        serverPeer = new Peer {isServer = true, nickname = nickname, tcp = tmpTCP, writer = new StreamWriter(tmpTCP.GetStream()) { AutoFlush = true } };
+        new Thread(() => PeerRxLoop(serverPeer)) { IsBackground = true }.Start();
 
         if (!isServer)
             Connect(serverAddress, hostTcpPort);
     }
 
-    /*private void Update()
+    private void Update()
     {
-        timer += Time.deltaTime;
-        if (timer < debugInterval)
-            return;
-        timer = 0f;
-        counter++;
-
-        byte[] udpData = Encoding.UTF8.GetBytes($"UDP ping #{counter} from {tcpPort}");
-        lock (peers)
+        lock (messageQueue)
         {
-            foreach (Peer p in peers)
+            foreach (NetworkMessage message in messageQueue)
             {
-                Send(p, $"MSG TCP ping #{counter} from {tcpPort}");
-                if (p.udpEndPoint != null)
-                    udp.Send(udpData, udpData.Length, p.udpEndPoint);
+                HandleMessage(message.p, message.line);
             }
+            messageQueue.Clear();
         }
-    }*/
+    }
 
     private void OnDestroy()
     {
@@ -114,7 +107,7 @@ public class NetworkManager : MonoBehaviour
 
     private void AddPeer(TcpClient tcp, string peerNickname = "")
     {
-        Peer p = new Peer {nickname = peerNickname, tcp = tcp, writer = new StreamWriter(tcp.GetStream()) { AutoFlush = true } };
+        Peer p = new Peer {isServer = false, nickname = peerNickname, tcp = tcp, writer = new StreamWriter(tcp.GetStream()) { AutoFlush = true } };
         lock (peers)
             peers.Add(p);
         Debug.Log($"[Net] TCP connected {tcp.Client.RemoteEndPoint}");
@@ -132,7 +125,13 @@ public class NetworkManager : MonoBehaviour
             while ((line = reader.ReadLine()) != null)
                 Handle(p, line);
         }
-        catch (Exception) { }
+        catch (Exception e)
+        {
+            if (running)
+            {
+                Debug.LogError($"TCP error " + e.Message);
+            }
+        }
 
         lock (peers)
             peers.Remove(p);
@@ -141,6 +140,14 @@ public class NetworkManager : MonoBehaviour
     }
 
     private void Handle(Peer p, string line)
+    {
+        lock (messageQueue)
+        {
+            messageQueue.Add(new NetworkMessage(p, line));
+        }
+    }
+
+    private void HandleMessage(Peer p, string line)
     {
         string[] parts = line.Split(' ');
         switch (parts[0])
@@ -159,8 +166,11 @@ public class NetworkManager : MonoBehaviour
                 }
                 Debug.Log($"[Net] HELLO from {ip} tcp {parts[1]} udp {parts[2]}");
                 if (isServer)
+                {
                     Send(p, "PEERS" + others);
+
                     VehicleManager.instance.AssignVehicle(p);
+                }
                 break;
 
             case "PEERS":

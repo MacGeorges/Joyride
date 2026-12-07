@@ -9,7 +9,9 @@ public class Car : Vehicle
 
     public bool isPNJControlled { get { return PNJControlled; } }
 
-    public bool isParked { get; private set; }
+    [SerializeField]
+    private bool parked = false;
+    public bool isParked { get { return parked; } }
 
     [SerializeField]
     private Transform bodiesRoot;
@@ -22,7 +24,7 @@ public class Car : Vehicle
 
     public void Initialize(bool isParked = false)
     {
-        this.isParked = isParked;
+        parked = isParked;
 
         List<Transform> bodiesList = new List<Transform>();
 

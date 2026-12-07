@@ -43,7 +43,10 @@ public class GameManager : MonoBehaviour
         
         currentVehicle = newVehicle;
 
-        currentVehicle.camera.enabled = true;
+        currentVehicle.camera.gameObject.SetActive(true);
+        currentVehicle.mapCamera.gameObject.SetActive(true);
+
+        Debug.Log("Vehicle set! ", currentVehicle.gameObject);
     }
 
     public void Input(InputAction.CallbackContext context)
@@ -56,12 +59,6 @@ public class GameManager : MonoBehaviour
     {
         if(currentVehicle)
         {
-            //currentVehicle.transform.Translate(new Vector3(forwardBackward * currentVehicle.speed, 0, 0), Space.Self);
-            //currentVehicle.transform.Rotate(new Vector3(0, leftRight * currentVehicle.steerSpeed, 0), Space.Self);
-
-            //Vector3 move = currentVehicle.rigidbody.rotation * new Vector3(forwardBackward * currentVehicle.Speed, 0, 0);
-            //currentVehicle.rigidbody.MovePosition(currentVehicle.rigidbody.position + move);
-
             Vector3 forward = currentVehicle.rigidbody.rotation * Vector3.right;
             Vector3 velocity = forward * (forwardBackward * currentVehicle.Speed);
             velocity.y = currentVehicle.rigidbody.linearVelocity.y;

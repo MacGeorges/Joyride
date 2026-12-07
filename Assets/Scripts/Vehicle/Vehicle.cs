@@ -3,6 +3,7 @@ using UnityEngine;
 public class Vehicle :MonoBehaviour
 {
     public Camera camera;
+    public Camera mapCamera;
 
     public int ID { get; private set; } = -1;
 

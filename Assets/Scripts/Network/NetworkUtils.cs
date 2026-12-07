@@ -7,6 +7,7 @@ public class NetworkUtils {}
 
 public class Peer
 {
+    public bool isServer;
     public string nickname;
     public TcpClient tcp;
     public StreamWriter writer;
@@ -30,5 +31,17 @@ public struct VehicleState
         this.rotation = rotation;
         this.linearVelocity = linearVelocity;
         this.angularVelocity = angularVelocity;
+    }
+}
+
+public struct NetworkMessage
+{
+    public Peer p;
+    public string line;
+
+    public NetworkMessage(Peer p, string line) : this()
+    {
+        this.p = p;
+        this.line = line;
     }
 }

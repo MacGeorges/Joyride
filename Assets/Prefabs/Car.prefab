@@ -1694,6 +1694,10 @@ PrefabInstance:
       value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 4532236155238841517, guid: dd6867f846e4ba248a2b3a6e0cea6466, type: 3}
+      propertyPath: mapCamera
+      value: 
+      objectReference: {fileID: 7734101449452163496}
+    - target: {fileID: 4532236155238841517, guid: dd6867f846e4ba248a2b3a6e0cea6466, type: 3}
       propertyPath: rigidbody
       value: 
       objectReference: {fileID: 8727184042357644029}
@@ -1762,9 +1766,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8236101560933193835, guid: dd6867f846e4ba248a2b3a6e0cea6466, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1313026350267021927}
-    - targetCorrespondingSourceObject: {fileID: 8236101560933193835, guid: dd6867f846e4ba248a2b3a6e0cea6466, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 8727184042357644029}
   m_SourcePrefab: {fileID: 100100000, guid: dd6867f846e4ba248a2b3a6e0cea6466, type: 3}
 --- !u!1 &106683115256193213 stripped
@@ -1772,19 +1773,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8236101560933193835, guid: dd6867f846e4ba248a2b3a6e0cea6466, type: 3}
   m_PrefabInstance: {fileID: 8302246282682317014}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1313026350267021927
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 106683115256193213}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5dfab1bbfbb4abc4abe97b3fc7ad29e6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DEBUG_SetCurrentVehicle
-  playerReserved: 
 --- !u!54 &8727184042357644029
 Rigidbody:
   m_ObjectHideFlags: 0
