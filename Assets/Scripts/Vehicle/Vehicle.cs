@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class Vehicle :MonoBehaviour
@@ -22,12 +23,17 @@ public class Vehicle :MonoBehaviour
 
     public Rigidbody rigidbody;
 
-    private void Start()
+    private bool shouldUpdate = false;
+
+    IEnumerator Start()
     {
         lastPosition = transform.position;
         lastRotation = transform.rotation;
         lastLinearVelocity = rigidbody.linearVelocity;
         lastAngularVelocity = rigidbody.angularVelocity;
+
+        yield return new WaitForSeconds(5f);
+        shouldUpdate = true;
     }
 
     public void Initialize(int newID)
@@ -37,10 +43,12 @@ public class Vehicle :MonoBehaviour
 
     private void Update()
     {
-        if (ID == -1) { return; }
+        if (ID == -1 || !shouldUpdate) { return; }
 
-        if ((transform.position != lastPosition) || (transform.rotation != lastRotation) || (rigidbody.linearVelocity != lastLinearVelocity) || (rigidbody.angularVelocity != lastAngularVelocity))
+        //if ((transform.position != lastPosition) || (transform.rotation != lastRotation))// || (rigidbody.linearVelocity != lastLinearVelocity) || (rigidbody.angularVelocity != lastAngularVelocity))
+        if ((transform.position - lastPosition).magnitude > 0.01f || (transform.rotation.eulerAngles - lastRotation.eulerAngles).magnitude > 0.01f)
         {
+            Debug.Log("Vehicle Update " + ID);
             NetworkManager.instance.Multicast($"VEHICLE_UPDATE {JsonUtility.ToJson(new VehicleState(ID, transform.position, transform.rotation, rigidbody.linearVelocity, rigidbody.angularVelocity))}");
         }
 
